@@ -25,7 +25,7 @@ document.body.insertAdjacentHTML('beforeend',
       '<label class="f"><span>Cosa desideri realizzare?</span><textarea name="msg" rows="3" maxlength="400" placeholder="Raccontaci il risultato che immagini"></textarea></label>'+
       '<p class="dep" id="dep">Per sposa ed estensioni il salone può chiedere una piccola caparra per bloccare la data. Si scala dal conto.</p>'+
       '<button class="btn full" type="submit">Invia la richiesta'+AR+'</button>'+
-      '<p class="fine center">La richiesta parte da WhatsApp: ti confermiamo l\'orario prima che tu venga.</p>'+
+      '<p class="fine center">La richiesta parte da WhatsApp: ti confermiamo l\'orario prima che tu venga. Nome e telefono servono solo per questa prenotazione (<a href="privacy.html">privacy</a>).</p>'+
     '</form>'+
     '<div class="ok" id="ok" hidden><h2 class="serif" id="okT" tabindex="-1">Manca un tocco.</h2><p id="okP"></p><p>Si è aperto WhatsApp con la tua richiesta: premi Invia e il salone ti conferma l\'orario. Se non si è aperto, usa il pulsante.</p>'+
       '<div class="row-b center"><a class="btn" id="okWa" href="#" target="_blank" rel="noopener">Apri WhatsApp'+AR+'</a><button class="btn ol" type="button" id="okClose">Chiudi</button></div></div>'+

@@ -565,3 +565,11 @@ dialog.drawer[open]{transform:none}
   .foot p a{display:inline-block;padding:12px 0}
   .top .brand{min-height:44px;justify-content:center}
 }
+
+/* note legali (privacy, condizioni): colonna di lettura stretta; link sottolineati anche nei testi piccoli */
+.legal>*{max-width:720px}
+.legal h2{font-size:clamp(28px,3.2vw,40px);line-height:1.1;margin:48px auto 12px}
+.legal p:not(.intro):not(.note){color:var(--muted);font-size:15.5px;line-height:1.75;margin-top:0;margin-bottom:14px}
+.legal b{color:var(--ink);font-weight:500}
+.legal .quote{border-left:2px solid var(--bronze-l);padding-left:16px;font-style:italic}
+.legal a,.fine a,.note a{text-decoration:underline;text-underline-offset:3px}
