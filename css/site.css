@@ -577,3 +577,4 @@ dialog.drawer[open]{transform:none}
 #order .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
 .paynote:empty{display:none}
 .paynote{margin:8px 0 0}
+.row-b .btn{margin-top:0}
