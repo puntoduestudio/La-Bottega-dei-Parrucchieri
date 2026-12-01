@@ -1,0 +1,7 @@
+{
+  "name": "la-bottega-dei-parrucchieri",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "stripe": "23.2.0" }
+}

@@ -573,3 +573,7 @@ dialog.drawer[open]{transform:none}
 .legal b{color:var(--ink);font-weight:500}
 .legal .quote{border-left:2px solid var(--bronze-l);padding-left:16px;font-style:italic}
 .legal a,.fine a,.note a{text-decoration:underline;text-underline-offset:3px}
+#order .btn+.paynote+.btn{margin-top:10px}
+#order .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.paynote:empty{display:none}
+.paynote{margin:8px 0 0}

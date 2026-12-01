@@ -3,3 +3,4 @@ _materiale/
 .claude/
 .netlify/
 *.log
+node_modules/

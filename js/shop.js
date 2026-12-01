@@ -1,7 +1,8 @@
 /* Linea Bottega: catalogo, scheda prodotto, carrello e ordine su WhatsApp.
    Condiviso da index.html (vetrina: <ul data-shop="id,id">) e shop.html (#catalog, #catnav).
    Prezzi indicativi dalle schede del salone; p:null = prezzo in salone.
-   u:[min,max,unità] = durata stimata di una confezione (capelli medi), i = INCI trascritto dall'etichetta. */
+   u:[min,max,unità] = durata stimata di una confezione (capelli medi), i = INCI trascritto dall'etichetta.
+   w:1 = si ordina solo su WhatsApp, niente carta (deve restare uguale a NOT_SOLD_ONLINE in netlify/lib/catalog.mjs). */
 (()=>{
   const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
   const WA='393291097048',F='Farmaca International',KEY='bottega-cart';
@@ -16,12 +17,12 @@
   ];
   const P=[
     {id:'kit-lamellare',c:'kit',l:'Trattamento Lamellare',n:'Kit Trattamento Lamellare',p:49.9,was:57.7,tag:'Best seller',k:['lamellare-shampoo','lamellare-conditioner','lamellare-lozione'],d:'La routine completa per capelli più forti, sani e luminosi: deterge e prepara, nutre e ripara, tratta e sigilla.'},
-    {id:'kit-anticrespo',c:'kit',l:'Smooth Active',n:'Kit Anti-crespo',p:49.9,was:58.7,k:['smooth-shampoo','smooth-conditioner','fluido-anticrespo'],d:'La routine completa per capelli più lisci, morbidi e luminosi più a lungo.'},
+    {id:'kit-anticrespo',w:1,c:'kit',l:'Smooth Active',n:'Kit Anti-crespo',p:49.9,was:58.7,k:['smooth-shampoo','smooth-conditioner','fluido-anticrespo'],d:'La routine completa per capelli più lisci, morbidi e luminosi più a lungo.'},
     {id:'kit-ricci',c:'kit',l:'Curl Control',n:'Kit Ricci Perfetti',p:69.9,was:82.6,k:['curl-shampoo','argan-essence','curl-disciplinante','curl-rock'],d:'La routine completa per ricci definiti, nutriti e disciplinati.'},
     {id:'kit-kids',c:'kit',l:'Kids',n:'Kit Kids · capelli senza nodi',p:null,k:['kids-shampoo','kids-keratin'],d:'Step 1 lava, step 2 proteggi: la routine completa per capelli morbidi, districati e facili da pettinare.'},
     {id:'smooth-shampoo',u:[25,30,'lavaggi'],c:'anticrespo',l:'Smooth Active',n:'Smooth Active Shampoo',s:'250 ml',p:18.9,d:'Shampoo anticrespo per capelli lisci o mossi, con estratto di avena e vitamine. Deterge in profondità, aiuta a controllare il crespo e lascia i capelli morbidi, setosi e luminosi.',b:['Deterge in modo delicato','Controlla il crespo','Ideale per uso frequente']},
     {id:'smooth-conditioner',u:[20,25,'applicazioni'],c:'anticrespo',l:'Smooth Active',n:'Smooth Active Conditioner',s:'250 ml',p:18.9,d:'Balsamo anticrespo ad azione districante con estratto di avena. Nutre la fibra e mantiene i capelli lisci e disciplinati, morbidi e facili da pettinare.',b:['Nutre e idrata in profondità','Districa e ammorbidisce','Riduce l\'effetto crespo']},
-    {id:'fluido-anticrespo',u:[50,75,'applicazioni'],c:'anticrespo',l:'Smooth Active',n:'Fluido Anticrespo',s:'150 ml',p:20.9,d:'Fluido concentrato lisciante con olio di argan e oli essenziali. Nutre all\'istante capelli secchi, sfibrati o trattati e li lascia morbidi e lucenti, senza appesantire.',b:['Elimina il crespo','Disciplina e liscia','Protegge la fibra capillare']},
+    {id:'fluido-anticrespo',w:1,u:[50,75,'applicazioni'],c:'anticrespo',l:'Smooth Active',n:'Fluido Anticrespo',s:'150 ml',p:20.9,d:'Fluido concentrato lisciante con olio di argan e oli essenziali. Nutre all\'istante capelli secchi, sfibrati o trattati e li lascia morbidi e lucenti, senza appesantire.',b:['Elimina il crespo','Disciplina e liscia','Protegge la fibra capillare']},
     {id:'lamellare-shampoo',u:[25,30,'lavaggi'],c:'riparazione',l:'Trattamento Lamellare',n:'Shampoo Riparatore',s:'250 ml',p:18.9,d:'Detergente delicato per capelli porosi, secchi e danneggiati. Deterge senza aggredire e prepara la fibra al trattamento lamellare.',b:['Deterge in modo delicato','Aiuta a riparare la fibra','Capelli più morbidi e luminosi']},
     {id:'lamellare-conditioner',u:[20,25,'applicazioni'],c:'riparazione',l:'Trattamento Lamellare',n:'Conditioner Riparatore',s:'250 ml',p:18.9,d:'Condizionante ad azione riparatrice per capelli porosi, secchi e danneggiati. Nutre e districa senza appesantire: capelli morbidi, setosi e più facili da pettinare.',b:['Nutre e ripara la fibra','Districa e ammorbidisce','Riduce l\'effetto crespo']},
     {id:'lamellare-lozione',u:[25,30,'applicazioni'],c:'riparazione',l:'Trattamento Lamellare',n:'Lozione Nutriente',s:'250 ml',p:19.9,d:'Trattamento lamellare intensivo: penetra nella fibra, aiuta a ripararla e rinforzarla e dona lucentezza, morbidezza e protezione.',b:['Ripara e rinforza la fibra','Lucentezza e morbidezza','Ideale per capelli trattati e sensibilizzati']},
@@ -66,9 +67,9 @@
   /* finestre: scheda prodotto, carrello e pulsante carrello, uguali in tutte le pagine */
   document.body.insertAdjacentHTML('beforeend',
     '<button class="cfab" id="cfab" type="button" data-cart hidden>Carrello <i id="cfabn">0</i></button>'+
-    '<dialog id="pdlg" aria-labelledby="h-pd"><div class="sh"><header><span class="lab muted" id="pd-l"></span><button class="xbtn" type="button" data-close aria-label="Chiudi" autofocus>×</button></header><div class="pd-grid"><div><div class="pd-img"><img id="pd-img" width="800" height="800" alt=""></div><div class="pd-th" id="pd-th"></div></div><div><h2 class="x pd-h" id="h-pd"></h2><p class="pd-p" id="pd-p"></p><p class="pd-u" id="pd-u"></p><p class="pd-t" id="pd-t"></p><p id="pd-d"></p><p class="lab muted" id="pd-bh"></p><ul class="pd-b" id="pd-b"></ul><div id="pd-i"></div><button class="btn full" type="button" id="pd-add">Aggiungi al carrello</button><p class="pd-note lab muted">Ritiro gratis in salone · ordine su WhatsApp</p></div></div></div></dialog>'+
+    '<dialog id="pdlg" aria-labelledby="h-pd"><div class="sh"><header><span class="lab muted" id="pd-l"></span><button class="xbtn" type="button" data-close aria-label="Chiudi" autofocus>×</button></header><div class="pd-grid"><div><div class="pd-img"><img id="pd-img" width="800" height="800" alt=""></div><div class="pd-th" id="pd-th"></div></div><div><h2 class="x pd-h" id="h-pd"></h2><p class="pd-p" id="pd-p"></p><p class="pd-u" id="pd-u"></p><p class="pd-t" id="pd-t"></p><p id="pd-d"></p><p class="lab muted" id="pd-bh"></p><ul class="pd-b" id="pd-b"></ul><div id="pd-i"></div><button class="btn full" type="button" id="pd-add">Aggiungi al carrello</button><p class="pd-note lab muted">Ritiro gratis in salone · paghi con carta o su WhatsApp</p></div></div></div></dialog>'+
     '<dialog id="cart" aria-labelledby="h-cart"><div class="sh"><header><h2 class="x" id="h-cart">Carrello</h2><button class="xbtn" type="button" data-close aria-label="Chiudi" autofocus>×</button></header><p class="empty" id="cempty">Il carrello è vuoto. <a href="shop.html" data-close>Scopri la linea Bottega</a></p><ul class="cl" id="cl"></ul>'+
-    '<form id="order" novalidate><p class="ctot" aria-live="polite"><span>Totale</span><b id="ctot"></b></p><fieldset class="chips"><legend>Come lo ricevi</legend><label class="chip"><input type="radio" name="ship" value="Ritiro in salone, Piazza Garibaldi 13" checked><span>Ritiro in salone · gratis</span></label><label class="chip"><input type="radio" name="ship" value="Spedizione a casa (indirizzo in chat)"><span>Spedizione a casa</span></label></fieldset><button class="btn full" type="submit">Invia l\'ordine su WhatsApp</button><ol class="how"><li>Si apre WhatsApp con l\'ordine già scritto: ti confermiamo disponibilità e totale. Per la consegna a casa ti diciamo costo e tempi prima che tu paghi.</li><li>Paghi solo dopo la conferma: al ritiro in salone o con un link di pagamento.</li><li>Il tuo numero lo usiamo solo per questo ordine: niente pubblicità, non lo diamo a nessuno.</li></ol><p class="note center">Vende La Bottega dei Parrucchieri di D\'Attanasio Fabio · Piazza Garibaldi 13, Pescara · P.IVA 02187890682 · REA PE-160567 · <a href="condizioni.html">Condizioni di vendita</a> · <a href="privacy.html">Privacy</a></p></form></div></dialog>');
+    '<form id="order" novalidate><p class="ctot" aria-live="polite"><span>Totale</span><b id="ctot"></b></p><fieldset class="chips"><legend>Come lo ricevi</legend><label class="chip"><input type="radio" name="ship" value="Ritiro in salone, Piazza Garibaldi 13" checked><span>Ritiro in salone · gratis</span></label><label class="chip"><input type="radio" name="ship" value="Spedizione a casa (indirizzo in chat)"><span>Spedizione a casa</span></label></fieldset><button class="btn full" type="button" id="paybtn">Paga con carta</button><p class="note center paynote" id="paynote" aria-live="polite"></p><button class="btn full ol" type="submit">Invia l\'ordine su WhatsApp</button><ol class="how"><li>Con la carta paghi subito sulla pagina sicura di Stripe e ritiri in salone: ti scriviamo quando l\'ordine è pronto.</li><li>Su WhatsApp ti confermiamo disponibilità e totale prima che tu paghi, al ritiro o con un link di pagamento. Per la consegna a casa ti diciamo anche costo e tempi.</li><li>Il tuo numero lo usiamo solo per questo ordine: niente pubblicità, non lo diamo ad altri per fini commerciali.</li></ol><p class="note center">Vende La Bottega dei Parrucchieri di D\'Attanasio Fabio · Piazza Garibaldi 13, Pescara · P.IVA 02187890682 · REA PE-160567 · <a href="condizioni.html">Condizioni di vendita</a> · <a href="privacy.html">Privacy</a></p></form></div></dialog>');
 
   /* scheda prodotto */
   const pd=$('#pdlg'),pdImg=$('#pd-img'),th=$('#pd-th');let cur=null;
@@ -98,6 +99,7 @@
     fab.hidden=!n;$('#cfabn').textContent=n;fab.setAttribute('aria-label','Apri il carrello: '+n+(n===1?' prodotto':' prodotti'));
     cl.innerHTML=ids.map(id=>{const p=byId[id],q=cart[id];return '<li><img src="'+img(id)+'" width="64" height="64" alt=""><div><b>'+p.n+'</b><span class="lab muted">'+(p.p==null?'Prezzo da confermare':eur.format(p.p*q))+'</span></div><div class="qty"><button type="button" data-q="'+id+'" data-d="-1" aria-label="Togli un '+p.n+'">−</button><output>'+q+'</output><button type="button" data-q="'+id+'" data-d="1" aria-label="Aggiungi un '+p.n+'">+</button></div></li>'}).join('');
     $('#ctot').textContent=total();$('#cempty').hidden=!!n;order.hidden=!n;
+    refreshPay();
   };
   const add=(id,d)=>{if(!known(id))return;const q=Math.min(99,(cart[id]||0)+d);if(q>0)cart[id]=q;else delete cart[id];save();paint();if(d>0){toast(byId[id].n+' nel carrello');buzz(10)}};
   /* la lista si ridisegna: rimetti il focus sullo stesso pulsante, o sulla chiusura se la riga sparisce */
@@ -117,6 +119,35 @@
     const lines=Object.keys(cart).map(id=>{const p=byId[id],q=cart[id];return '• '+q+'× '+p.n+(p.s?' ('+p.s+')':'')+': '+(p.p==null?'prezzo da confermare':eur.format(p.p*q))});
     const msg=['Ciao! Vorrei ordinare dalla linea Bottega:',...lines,'Totale: '+total(),'Consegna: '+new FormData(order).get('ship')].join('\n');
     window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank','noopener');
+  });
+  /* pagamento con carta: il browser manda solo {id: quantità} e "ritiro"; prezzi e totale li decide il server */
+  const pay=$('#paybtn'),paynote=$('#paynote');
+  const payBlock=()=>{
+    const ids=Object.keys(cart);
+    if(!ids.length)return 'empty';
+    if(ids.some(id=>byId[id].p==null||byId[id].w))return 'Alcuni prodotti nel carrello si ordinano solo su WhatsApp.';
+    if(ids.some(id=>cart[id]>10))return 'Con la carta puoi prendere fino a 10 pezzi per prodotto: per quantità più grandi ordina su WhatsApp.';
+    if(!String(new FormData(order).get('ship')).startsWith('Ritiro'))return 'La carta vale per il ritiro in salone. Per la consegna a casa ordina su WhatsApp.';
+    return '';
+  };
+  /* busy: la richiesta è partita; il pulsante resta spento finché non torna, qualunque cosa cambi nel carrello */
+  let busy=false;
+  const refreshPay=()=>{const b=payBlock();pay.disabled=busy||!!b;if(!busy)paynote.textContent=b==='empty'?'':b};
+  const payFail=code=>{busy=false;refreshPay();if(pay.disabled)return;paynote.textContent=code==='payments_off'?'Il pagamento con carta non è attivo in questo momento: ordina su WhatsApp.':code==='unknown_product'?'Alcuni prodotti nel carrello si ordinano solo su WhatsApp.':'Non riesco ad aprire il pagamento. Riprova o ordina su WhatsApp.'};
+  order.addEventListener('change',refreshPay);
+  addEventListener('pageshow',e=>{if(e.persisted)refreshPay()});
+  pay.addEventListener('click',async()=>{
+    if(pay.disabled)return;
+    const sent=JSON.stringify(cart),delivery=String(new FormData(order).get('ship')).startsWith('Ritiro')?'pickup':'home';
+    busy=true;pay.disabled=true;paynote.textContent='Ti porto al pagamento sicuro…';
+    try{
+      const r=await fetch('/api/create-checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cart,delivery})});
+      const d=await r.json().catch(()=>({}));
+      /* se nel frattempo carrello o consegna sono cambiati, quella sessione non vale più: niente redirect */
+      if(JSON.stringify(cart)!==sent||payBlock()){busy=false;refreshPay();return}
+      if(r.ok&&typeof d.url==='string'&&d.url.startsWith('https://checkout.stripe.com/')){location.assign(d.url);return}
+      payFail(d.code);
+    }catch(e){payFail()}
   });
   paint();
 
