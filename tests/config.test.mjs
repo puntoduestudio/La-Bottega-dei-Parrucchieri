@@ -6,12 +6,13 @@ import { MAX_QTY } from '../netlify/lib/cart.mjs';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-// publish = "." serves the whole repo: every source path must be turned into a 404.
-test('server code, tests and package files are not served by the site', () => {
+// The site publishes a copy of the public files only: repo files must never be in it, in any letter case.
+test('server code, tests and package files are not published', () => {
   const toml = read('netlify.toml');
-  for (const from of ['/netlify/*', '/tests/*', '/node_modules/*', '/package.json', '/package-lock.json', '/README.md', '/tools/*']) {
-    assert.match(toml, new RegExp(`from = "${from.replace(/[.*]/g, '\\$&')}"\\n  to = "/404.html"\\n  status = 404\\n  force = true`), from);
-  }
+  assert.match(toml, /^\s*publish = "dist"$/m);
+  const copied = toml.match(/command = "rm -rf dist && mkdir dist && cp -R (.+) dist\/"/)[1].split(' ');
+  for (const item of copied) assert.doesNotMatch(item, /^(readme|tools|tests|netlify|node_modules|package|research|\.)/i, item);
+  assert.ok(copied.includes('*.html') && copied.includes('js') && copied.includes('css'));
 });
 
 test('the CSP still allows scripts only from the site itself', () => {
