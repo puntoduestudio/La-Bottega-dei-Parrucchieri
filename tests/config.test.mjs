@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { config } from '../netlify/functions/create-checkout.mjs';
 import { MAX_QTY } from '../netlify/lib/cart.mjs';
 
@@ -13,6 +13,17 @@ test('server code, tests and package files are not published', () => {
   const copied = toml.match(/command = "rm -rf dist && mkdir dist && cp -R (.+) dist\/"/)[1].split(' ');
   for (const item of copied) assert.doesNotMatch(item, /^(readme|tools|tests|netlify|node_modules|package|research|\.)/i, item);
   assert.ok(copied.includes('*.html') && copied.includes('js') && copied.includes('css'));
+});
+
+test('every page and asset the HTML links to is inside the published copy', () => {
+  const pages = readdirSync(new URL('..', import.meta.url)).filter(f => f.endsWith('.html'));
+  for (const page of pages) {
+    for (const [, ref] of read(page).matchAll(/(?:src|href)="([^"#?]+)/g)) {
+      if (ref.includes(":")) continue;
+      const top = ref.replace(/^\//, '').split('/')[0];
+      assert.ok(top.endsWith('.html') || ['css', 'js', 'img', 'fonts', ''].includes(top), `${page} links to ${ref}`);
+    }
+  }
 });
 
 test('the CSP still allows scripts only from the site itself', () => {
