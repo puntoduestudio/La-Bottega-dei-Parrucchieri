@@ -122,3 +122,21 @@ test('a Stripe failure logs only the error type, never the message', async () =>
   await handler(post({ cart: { 'smooth-shampoo': 1 }, delivery: 'pickup' }));
   assert.deepEqual(logs, [['checkout failed', 'StripeAPIError']]);
 });
+
+// The shop shows «Paga con carta» only when this says card: true, so it must follow the same guard as checkout.
+test('the payments status follows the checkout guard and never returns the key', async () => {
+  const { default: status } = await import('../netlify/functions/payments.mjs');
+  const saved = { ...process.env };
+  try {
+    delete process.env.STRIPE_API_KEY;
+    assert.deepEqual(await status().json(), { card: false });
+    Object.assign(process.env, ENV);
+    const res = status(), text = await res.clone().text();
+    assert.deepEqual(await res.json(), { card: true });
+    assert.equal(text.includes('rk_test'), false);
+    process.env.STRIPE_API_KEY = 'sk_live_fake';
+    assert.deepEqual(await status().json(), { card: false });
+  } finally {
+    for (const k of ['STRIPE_API_KEY', 'SITE_URL']) if (k in saved) process.env[k] = saved[k]; else delete process.env[k];
+  }
+});
