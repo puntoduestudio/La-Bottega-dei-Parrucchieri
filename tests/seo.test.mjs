@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const SITE = 'https://labottegadeiparrucchieripescara.it/';
+const pages = readdirSync(new URL('..', import.meta.url)).filter(f => f.endsWith('.html'));
+const indexable = pages.filter(p => !/<meta name="robots" content="noindex">/.test(read(p)));
+const urlOf = p => SITE + (p === 'index.html' ? '' : p);
+
+test('every indexable page has one title, a description and a canonical, and is in the sitemap', () => {
+  const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.deepEqual([...locs].sort(), indexable.map(urlOf).sort());
+  for (const p of indexable) {
+    const html = read(p);
+    assert.equal(html.match(/<title>/g)?.length, 1, `${p} title`);
+    assert.match(html, /<meta name="description" content="[^"]{50,}">/, `${p} description`);
+    assert.ok(html.includes(`<link rel="canonical" href="${urlOf(p)}">`), `${p} canonical`);
+    assert.ok(html.includes(`<meta property="og:url" content="${urlOf(p)}">`), `${p} og:url`);
+  }
+});
+
+test('the salon data is valid JSON, the same on every page, and matches the footer', () => {
+  const blocks = pages.flatMap(p => [...read(p).matchAll(/<script type="application\/ld\+json">\n([\s\S]*?)\n<\/script>/g)].map(m => [p, m[1]]));
+  const salons = blocks.map(([p, t]) => [p, JSON.parse(t)]).filter(([, j]) => j['@type'] === 'HairSalon');
+  assert.deepEqual(salons.map(([p]) => p).sort(), ['contatti.html', 'index.html']);
+  assert.deepEqual(salons[0][1], salons[1][1]);
+  const ld = salons[0][1], foot = read('index.html').match(/<footer[\s\S]*?<\/footer>/)[0];
+  assert.ok(foot.includes(ld.address.streetAddress) && foot.includes(ld.address.postalCode));
+  assert.ok(foot.includes(`tel:${ld.telephone.replace(/ /g, '')}`));
+  assert.ok(foot.includes(ld.email));
+});
+
+test('llms.txt is published and its prices match the shop', () => {
+  assert.match(read('netlify.toml'), /cp -R [^"]*\bllms\.txt\b[^"]* dist\//);
+  const src = read('js/shop.js');
+  const P = new Function('F', `return [${src.match(/const P=\[([\s\S]*?)\n {2}\];\n {2}const byId/)[1]}]`)('F');
+  const listed = Object.fromEntries([...read('llms.txt').matchAll(/^- (.+?)(?: \([^)]*\))?: € (\d+,\d\d)$/gm)].map(m => [m[1], m[2]]));
+  const priced = P.filter(p => p.p != null);
+  assert.deepEqual(Object.keys(listed).sort(), priced.map(p => p.n).sort());
+  for (const p of priced) assert.equal(listed[p.n], p.p.toFixed(2).replace('.', ','), p.n);
+});

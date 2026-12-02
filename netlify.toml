@@ -1,7 +1,7 @@
 [build]
   # Publish only the public files: README, tools/, tests/, netlify/ and package files never reach the site,
   # whatever the letter case of the URL (Netlify serves static files case-insensitively). Add new root files here.
-  command = "rm -rf dist && mkdir dist && cp -R *.html css js img fonts robots.txt sitemap.xml dist/"
+  command = "rm -rf dist && mkdir dist && cp -R *.html css js img fonts robots.txt sitemap.xml llms.txt dist/"
   publish = "dist"
 
 [functions]
