@@ -40,3 +40,12 @@ test('llms.txt is published and its prices match the shop', () => {
   assert.deepEqual(Object.keys(listed).sort(), priced.map(p => p.n).sort());
   for (const p of priced) assert.equal(listed[p.n], p.p.toFixed(2).replace('.', ','), p.n);
 });
+
+test('every page has the logo favicon and Apple icon, and favicon.ico is published', () => {
+  assert.match(read('netlify.toml'), /cp -R [^"]*\bfavicon\.ico\b[^"]* dist\//);
+  for (const p of pages) {
+    const html = read(p);
+    assert.ok(html.includes('<link rel="icon" href="img/favicon.png" type="image/png" sizes="96x96">'), `${p} favicon`);
+    assert.ok(html.includes('<link rel="apple-touch-icon" href="img/apple-touch-icon.png">'), `${p} apple icon`);
+  }
+});
