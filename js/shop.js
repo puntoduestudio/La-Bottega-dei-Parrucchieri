@@ -154,9 +154,9 @@
   });
   paint();
 
-  /* dati strutturati per Google, solo nella pagina shop: un prodotto per scheda, offerta solo se c'è il prezzo */
+  /* dati strutturati per Google, solo nella pagina shop: solo i prodotti col prezzo: Google rifiuta un Product senza offers */
   if(!catalog)return;
   const ld=document.createElement('script');ld.type='application/ld+json';
-  ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',name:'Linea Bottega',itemListElement:P.map((p,i)=>({'@type':'ListItem',position:i+1,item:Object.assign({'@type':'Product',name:p.n,image:new URL(img(p.id),location.href).href,description:p.d,brand:{'@type':'Brand',name:p.brand||'La Bottega dei Parrucchieri'}},p.p==null?{}:{offers:{'@type':'Offer',price:p.p.toFixed(2),priceCurrency:'EUR',availability:'https://schema.org/InStock'}})}))});
+  ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',name:'Linea Bottega',itemListElement:P.filter(p=>p.p!=null).map((p,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'Product',name:p.n,image:new URL(img(p.id),location.href).href,description:p.d,brand:{'@type':'Brand',name:p.brand||'La Bottega dei Parrucchieri'},offers:{'@type':'Offer',price:p.p.toFixed(2),priceCurrency:'EUR',availability:'https://schema.org/InStock'}}}))});
   document.head.append(ld);
 })();
