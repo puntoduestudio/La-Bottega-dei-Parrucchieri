@@ -49,3 +49,13 @@ test('every page has the logo favicon and Apple icon, and favicon.ico is publish
     assert.ok(html.includes('<link rel="apple-touch-icon" href="img/apple-touch-icon.png">'), `${p} apple icon`);
   }
 });
+
+test('the shipping cost and time are the same in the cart, the sale conditions and llms.txt', () => {
+  const src = read('js/shop.js');
+  const ship = Number(src.match(/const SHIP=([\d.]+)/)[1]);
+  const price = ship.toFixed(2).replace('.', ',') + ' €';
+  for (const [f, text] of [['js/shop.js', src], ['condizioni.html', read('condizioni.html')], ['llms.txt', read('llms.txt')]]) {
+    assert.ok(text.includes(price), `${f} shows ${price}`);
+    if (f !== 'js/shop.js' || text.includes('giorni lavorativi')) assert.match(text, /entro 7 giorni lavorativi/, `${f} delivery time`);
+  }
+});

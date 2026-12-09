@@ -69,7 +69,7 @@
     '<button class="cfab" id="cfab" type="button" data-cart hidden>Carrello <i id="cfabn">0</i></button>'+
     '<dialog id="pdlg" aria-labelledby="h-pd"><div class="sh"><header><span class="lab muted" id="pd-l"></span><button class="xbtn" type="button" data-close aria-label="Chiudi" autofocus>×</button></header><div class="pd-grid"><div><div class="pd-img"><img id="pd-img" width="800" height="800" alt=""></div><div class="pd-th" id="pd-th"></div></div><div><h2 class="x pd-h" id="h-pd"></h2><p class="pd-p" id="pd-p"></p><p class="pd-u" id="pd-u"></p><p class="pd-t" id="pd-t"></p><p id="pd-d"></p><p class="lab muted" id="pd-bh"></p><ul class="pd-b" id="pd-b"></ul><div id="pd-i"></div><button class="btn full" type="button" id="pd-add">Aggiungi al carrello</button><p class="pd-note lab muted">Ritiro gratis in salone · paghi con carta o su WhatsApp</p></div></div></div></dialog>'+
     '<dialog id="cart" aria-labelledby="h-cart"><div class="sh"><header><h2 class="x" id="h-cart">Carrello</h2><button class="xbtn" type="button" data-close aria-label="Chiudi" autofocus>×</button></header><p class="empty" id="cempty">Il carrello è vuoto. <a href="shop.html" data-close>Scopri la linea Bottega</a></p><ul class="cl" id="cl"></ul>'+
-    '<form id="order" novalidate><p class="ctot" aria-live="polite"><span>Totale</span><b id="ctot"></b></p><fieldset class="chips"><legend>Come lo ricevi</legend><label class="chip"><input type="radio" name="ship" value="Ritiro in salone, Piazza Garibaldi 13" checked><span>Ritiro in salone · gratis</span></label><label class="chip"><input type="radio" name="ship" value="Spedizione a casa (indirizzo in chat)"><span>Spedizione a casa</span></label></fieldset><button class="btn full" type="button" id="paybtn">Paga con carta</button><p class="note center paynote" id="paynote" aria-live="polite"></p><button class="btn full ol" type="submit">Invia l\'ordine su WhatsApp</button><ol class="how"><li data-card hidden>Con la carta paghi subito sulla pagina sicura di Stripe e ritiri in salone: ti scriviamo quando l\'ordine è pronto.</li><li>Su WhatsApp ti confermiamo disponibilità e totale prima che tu paghi, al ritiro o con un link di pagamento. Per la consegna a casa ti diciamo anche costo e tempi.</li><li>Il tuo numero lo usiamo solo per questo ordine: niente pubblicità, non lo diamo ad altri per fini commerciali.</li></ol><p class="note center">Vende La Bottega dei Parrucchieri di D\'Attanasio Fabio · Piazza Garibaldi 13, Pescara · P.IVA 02187890682 · REA PE-160567 · <a href="condizioni.html">Condizioni di vendita</a> · <a href="privacy.html">Privacy</a></p></form></div></dialog>');
+    '<form id="order" novalidate><p class="ctot" aria-live="polite"><span>Totale</span><b id="ctot"></b></p><fieldset class="chips"><legend>Come lo ricevi</legend><label class="chip"><input type="radio" name="ship" value="Ritiro in salone, Piazza Garibaldi 13" checked><span>Ritiro in salone · gratis</span></label><label class="chip"><input type="radio" name="ship" value="Spedizione a casa, 4,90 € (indirizzo in chat)"><span>Spedizione a casa · 4,90 €</span></label></fieldset><button class="btn full" type="button" id="paybtn">Paga con carta</button><p class="note center paynote" id="paynote" aria-live="polite"></p><button class="btn full ol" type="submit">Invia l\'ordine su WhatsApp</button><ol class="how"><li data-card hidden>Con la carta paghi subito sulla pagina sicura di Stripe e ritiri in salone: ti scriviamo quando l\'ordine è pronto.</li><li>Su WhatsApp ti confermiamo disponibilità e totale prima che tu paghi, al ritiro o con un link di pagamento. La spedizione a casa costa 4,90 € e arriva entro 7 giorni lavorativi.</li><li>Il tuo numero lo usiamo solo per questo ordine: niente pubblicità, non lo diamo ad altri per fini commerciali.</li></ol><p class="note center">Vende La Bottega dei Parrucchieri di D\'Attanasio Fabio · Piazza Garibaldi 13, Pescara · P.IVA 02187890682 · REA PE-160567 · <a href="condizioni.html">Condizioni di vendita</a> · <a href="privacy.html">Privacy</a></p></form></div></dialog>');
 
   /* scheda prodotto */
   const pd=$('#pdlg'),pdImg=$('#pd-img'),th=$('#pd-th');let cur=null;
@@ -89,10 +89,12 @@
 
   /* carrello */
   const cd=$('#cart'),fab=$('#cfab'),cl=$('#cl'),order=$('#order');
+  /* spedizione a casa: 4,90 €, consegna entro 7 giorni lavorativi (condizioni.html, llms.txt) */
+  const SHIP=4.9,home=()=>!String(new FormData(order).get('ship')).startsWith('Ritiro');
   const total=()=>{
-    const ids=Object.keys(cart),priced=ids.filter(id=>byId[id].p!=null);
-    if(!priced.length)return 'Da confermare';
-    return eur.format(priced.reduce((a,id)=>a+byId[id].p*cart[id],0))+(priced.length<ids.length?' + da confermare':'');
+    const ids=Object.keys(cart),priced=ids.filter(id=>byId[id].p!=null),ship=home()?SHIP:0;
+    if(!priced.length&&!ship)return 'Da confermare';
+    return eur.format(priced.reduce((a,id)=>a+byId[id].p*cart[id],ship))+(priced.length<ids.length?' + da confermare':'');
   };
   const paint=()=>{
     const ids=Object.keys(cart),n=ids.reduce((a,id)=>a+cart[id],0);
@@ -137,7 +139,7 @@
   const refreshPay=()=>{pay.hidden=paynote.hidden=!cardOn;$$('[data-card]').forEach(e=>e.hidden=!cardOn);$$('[data-nocard]').forEach(e=>e.hidden=cardOn);const b=payBlock();pay.disabled=busy||!!b;if(!busy)paynote.textContent=b==='empty'?'':b};
   fetch('/api/payments').then(r=>r.ok?r.json():{}).then(d=>{cardOn=d.card===true;refreshPay()}).catch(()=>{});
   const payFail=code=>{busy=false;refreshPay();if(pay.disabled)return;paynote.textContent=code==='payments_off'?'Il pagamento con carta non è attivo in questo momento: ordina su WhatsApp.':code==='unknown_product'?'Alcuni prodotti nel carrello si ordinano solo su WhatsApp.':'Non riesco ad aprire il pagamento. Riprova o ordina su WhatsApp.'};
-  order.addEventListener('change',refreshPay);
+  order.addEventListener('change',()=>{$('#ctot').textContent=total();refreshPay()});
   addEventListener('pageshow',e=>{if(e.persisted)refreshPay()});
   pay.addEventListener('click',async()=>{
     if(pay.disabled)return;
