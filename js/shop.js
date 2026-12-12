@@ -160,7 +160,11 @@
 
   /* dati strutturati per Google, solo nella pagina shop: solo i prodotti col prezzo: Google rifiuta un Product senza offers */
   if(!catalog)return;
+  /* spedizione e resi come in condizioni.html: 4,90 € in Italia entro 7 giorni lavorativi (0-2 preparazione + 1-5 corriere), recesso 14 giorni, reso in salone o per posta a carico del cliente */
+  const days=(a,b)=>({'@type':'QuantitativeValue',minValue:a,maxValue:b,unitCode:'DAY'});
+  const shipping={'@type':'OfferShippingDetails',shippingRate:{'@type':'MonetaryAmount',value:SHIP.toFixed(2),currency:'EUR'},shippingDestination:{'@type':'DefinedRegion',addressCountry:'IT'},deliveryTime:{'@type':'ShippingDeliveryTime',handlingTime:days(0,2),transitTime:days(1,5)}};
+  const returns={'@type':'MerchantReturnPolicy',applicableCountry:'IT',returnPolicyCategory:'https://schema.org/MerchantReturnFiniteReturnWindow',merchantReturnDays:14,returnMethod:['https://schema.org/ReturnInStore','https://schema.org/ReturnByMail'],returnFees:'https://schema.org/ReturnFeesCustomerResponsibility'};
   const ld=document.createElement('script');ld.type='application/ld+json';
-  ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',name:'Linea Bottega',itemListElement:P.filter(p=>p.p!=null).map((p,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'Product',name:p.n,image:new URL(img(p.id),location.href).href,description:p.d,brand:{'@type':'Brand',name:p.brand||'La Bottega dei Parrucchieri'},offers:{'@type':'Offer',price:p.p.toFixed(2),priceCurrency:'EUR',availability:'https://schema.org/InStock'}}}))});
+  ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',name:'Linea Bottega',itemListElement:P.filter(p=>p.p!=null).map((p,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'Product',name:p.n,image:new URL(img(p.id),location.href).href,description:p.d,brand:{'@type':'Brand',name:p.brand||'La Bottega dei Parrucchieri'},offers:{'@type':'Offer',price:p.p.toFixed(2),priceCurrency:'EUR',availability:'https://schema.org/InStock',shippingDetails:shipping,hasMerchantReturnPolicy:returns}}}))});
   document.head.append(ld);
 })();

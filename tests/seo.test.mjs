@@ -67,3 +67,13 @@ test('no page uses the lost domain labottegadeiparrucchieri.it', () => {
     assert.doesNotMatch(read(f), /[@./]labottegadeiparrucchieri\.it/, f);
   }
 });
+
+test('Google shop data promises the same delivery time and return window as the sale conditions', () => {
+  const src = read('js/shop.js'), cond = read('condizioni.html');
+  const max = name => Number(src.match(new RegExp(name + ':days\\(\\d+,(\\d+)\\)'))[1]);
+  const delivery = Number(cond.match(/entro (\d+) giorni lavorativi/)[1]);
+  assert.equal(max('handlingTime') + max('transitTime'), delivery, 'handling + transit = days in condizioni');
+  assert.equal(Number(src.match(/merchantReturnDays:(\d+)/)[1]), Number(cond.match(/Hai (\d+) giorni dal giorno in cui ricevi/)[1]));
+  assert.match(src, /shippingRate:\{'@type':'MonetaryAmount',value:SHIP\.toFixed\(2\)/, 'shipping rate comes from SHIP');
+  assert.match(src, /shippingDetails:shipping,hasMerchantReturnPolicy:returns/, 'every offer carries both');
+});
