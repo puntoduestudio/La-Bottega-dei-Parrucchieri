@@ -54,7 +54,7 @@ If Manuel or Fabio would rather keep card payment pickup-only for now, do not me
 | 11 | Manuel | Claim the website. The property is already verified in Search Console (Manuel's Google account), so use that route. |
 | 12 | Manuel | Settings: country Italy, language Italian, currency EUR. Shipping: one flat rate 4,90 EUR for Italy plus free pickup, as in `condizioni.html`. Returns: 14 days, return shipping paid by the customer, as in `condizioni.html`. Both must match what the pages say. |
 | 13 | Me, after Manuel's yes | Product data. Choose a route: automatic from the page's structured data, or a feed file. 11 products qualify: the ones in `netlify/lib/catalog.mjs`. The rest are «Prezzo in salone» or held back, and stay out. |
-| 14 | Manuel | Business contact for Merchant Center and the footer: the site email `pescara@labottegadeiparrucchieri.it` is on a domain a stranger registered on 3 Dec and is undeliverable. Decide which address to publish. Withdrawal notices addressed there currently go nowhere. |
+| 14 | Manuel | Business contact for Merchant Center and the footer: the site email `pescara@labottegadeiparrucchieri.it` is on a domain a stranger registered on 3 Dec and is undeliverable. Decide which address to publish. Withdrawal notices addressed there currently go nowhere. The SEO session reports Sara was asked on WhatsApp for the right address; this is a go-live blocker, and the legal pages and structured data still carry the old one. |
 
 ## Search Console emails (read 12 Dec, sender sc-noreply, 4 to 7 Dec)
 
