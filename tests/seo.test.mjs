@@ -59,3 +59,11 @@ test('the shipping cost and time are the same in the cart, the sale conditions a
     if (f !== 'js/shop.js' || text.includes('giorni lavorativi')) assert.match(text, /entro 7 giorni lavorativi/, `${f} delivery time`);
   }
 });
+
+// labottegadeiparrucchieri.it (without "pescara") expired and was registered by a third party on 3 Dec 2026:
+// mail to it never reaches the salon, so no published file may point to it again.
+test('no page uses the lost domain labottegadeiparrucchieri.it', () => {
+  for (const f of [...pages, 'llms.txt', 'js/shop.js', 'js/site.js']) {
+    assert.doesNotMatch(read(f), /[@./]labottegadeiparrucchieri\.it/, f);
+  }
+});
