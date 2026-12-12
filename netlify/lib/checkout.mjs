@@ -1,4 +1,4 @@
-import { CATALOG } from './catalog.mjs';
+import { CATALOG, SHIPPING } from './catalog.mjs';
 import { priceCart } from './cart.mjs';
 import { json, paymentsConfig } from './http.mjs';
 
@@ -7,7 +7,22 @@ const MAX_BODY_BYTES = 4096;
 const INTEGRATION_IDENTIFIER = 'bottega-shop-qvhtmzra';
 const CLIENT_ERRORS = { unknown_product: 422, bad_quantity: 422, bad_cart: 400 };
 
-// Browser sends { cart: { id: qty }, delivery: 'pickup' }. Nothing else is read.
+// Pickup is free. Home delivery is one flat rate, Italy only (ponytail: other countries need Fabio's courier prices).
+const PICKUP = { custom_text: { submit: { message: "Ritiro in salone, Piazza Garibaldi 13. Ti scriviamo quando l'ordine è pronto." } } };
+const HOME = {
+  shipping_address_collection: { allowed_countries: ['IT'] },
+  shipping_options: [{
+    shipping_rate_data: {
+      type: 'fixed_amount',
+      display_name: 'Spedizione a casa',
+      fixed_amount: { amount: SHIPPING.cents, currency: 'eur' },
+      delivery_estimate: { maximum: { unit: 'business_day', value: SHIPPING.maxBusinessDays } }
+    }
+  }],
+  custom_text: { submit: { message: `Spedizione a casa in Italia, entro ${SHIPPING.maxBusinessDays} giorni lavorativi. Ti scriviamo quando il pacco parte.` } }
+};
+
+// Browser sends { cart: { id: qty }, delivery: 'pickup' | 'home' }. Nothing else is read.
 // Personal data (name, email, phone, card) is collected by Stripe's hosted page, never by this function.
 // Stripe is the record of the order: the salon prepares it from the paid payment in the Stripe app.
 export function makeCheckoutHandler({ createClient, env, log = console.error }) {
@@ -24,7 +39,8 @@ export function makeCheckoutHandler({ createClient, env, log = console.error }) 
     let body;
     try { body = JSON.parse(raw); } catch { return json({ code: 'bad_json' }, 400); }
 
-    if (body?.delivery !== 'pickup') return json({ code: 'pickup_only' }, 422);
+    const delivery = body?.delivery;
+    if (delivery !== 'pickup' && delivery !== 'home') return json({ code: 'bad_delivery' }, 422);
     const priced = priceCart(body?.cart, CATALOG);
     if (!priced.ok) return json({ code: priced.code, ids: priced.ids }, CLIENT_ERRORS[priced.code] ?? 400);
 
@@ -38,10 +54,10 @@ export function makeCheckoutHandler({ createClient, env, log = console.error }) 
           quantity: l.qty,
           price_data: { currency: 'eur', unit_amount: l.cents, product_data: { name: l.name } }
         })),
-        // The salon calls or messages the customer when the order is ready for pickup.
+        // The salon calls or messages the customer when the order is ready or shipped.
         phone_number_collection: { enabled: true },
-        custom_text: { submit: { message: "Ritiro in salone, Piazza Garibaldi 13. Ti scriviamo quando l'ordine è pronto." } },
-        metadata: { cart: JSON.stringify(Object.fromEntries(priced.lines.map(l => [l.id, l.qty]))), delivery: 'pickup' },
+        ...(delivery === 'home' ? HOME : PICKUP),
+        metadata: { cart: JSON.stringify(Object.fromEntries(priced.lines.map(l => [l.id, l.qty]))), delivery },
         success_url: `${origin}/success.html?paid=1`,
         cancel_url: `${origin}/shop.html`
       });

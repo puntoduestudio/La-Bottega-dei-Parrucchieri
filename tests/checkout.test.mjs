@@ -71,12 +71,13 @@ test('a live key is refused unless live payments are explicitly allowed', async 
   assert.equal(res.status, 200);
 });
 
-test('rejects malformed JSON, unknown products, held-back products and non-pickup delivery', async () => {
+test('rejects malformed JSON, unknown products, held-back products and unknown delivery', async () => {
   const { handler, calls } = setup();
   assert.equal((await handler(post('{nope'))).status, 400);
   assert.equal((await handler(post({ cart: { nope: 1 }, delivery: 'pickup' }))).status, 422);
   assert.equal((await handler(post({ cart: { 'fluido-anticrespo': 1 }, delivery: 'pickup' }))).status, 422);
-  assert.equal((await handler(post({ cart: { 'smooth-shampoo': 1 }, delivery: 'home' }))).status, 422);
+  assert.equal((await handler(post({ cart: { 'smooth-shampoo': 1 }, delivery: 'courier' }))).status, 422);
+  assert.equal((await handler(post({ cart: { 'smooth-shampoo': 1 } }))).status, 422);
   assert.equal(calls.length, 0);
 });
 
@@ -97,6 +98,28 @@ test('creates a hosted Checkout Session priced by the server', async () => {
   assert.equal(JSON.parse(p.metadata.cart)['smooth-shampoo'], 2);
   assert.equal(p.phone_number_collection.enabled, true, 'the salon needs a number to call for pickup');
   assert.equal(p.metadata.delivery, 'pickup');
+});
+
+test('pickup collects no address and charges no shipping', async () => {
+  const { handler, calls } = setup();
+  await handler(post({ cart: { 'smooth-shampoo': 1 }, delivery: 'pickup' }));
+  assert.equal(Object.hasOwn(calls[0], 'shipping_options'), false);
+  assert.equal(Object.hasOwn(calls[0], 'shipping_address_collection'), false);
+});
+
+test('home delivery asks Stripe for an Italian address and one flat shipping rate set by the server', async () => {
+  const { handler, calls } = setup();
+  const res = await handler(post({ cart: { 'smooth-shampoo': 1 }, delivery: 'home', shipping: 0 }));
+  assert.equal(res.status, 200);
+  const p = calls[0];
+  assert.deepEqual(p.shipping_address_collection.allowed_countries, ['IT']);
+  assert.equal(p.shipping_options.length, 1);
+  const rate = p.shipping_options[0].shipping_rate_data;
+  assert.equal(rate.fixed_amount.amount, 490);
+  assert.equal(rate.fixed_amount.currency, 'eur');
+  assert.deepEqual(rate.delivery_estimate.maximum, { unit: 'business_day', value: 7 });
+  assert.equal(p.metadata.delivery, 'home');
+  assert.equal(p.line_items.length, 1, 'shipping is a Stripe shipping option, not a product line');
 });
 
 test('a Stripe failure returns a generic error and leaks nothing', async () => {
