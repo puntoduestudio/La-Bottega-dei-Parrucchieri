@@ -100,6 +100,13 @@ test('creates a hosted Checkout Session priced by the server', async () => {
   assert.equal(p.metadata.delivery, 'pickup');
 });
 
+test('every card payment asks for 3D Secure, pickup and home alike', async () => {
+  const { handler, calls } = setup();
+  for (const delivery of ['pickup', 'home']) await handler(post({ cart: { 'smooth-shampoo': 1 }, delivery }));
+  assert.equal(calls.length, 2);
+  for (const p of calls) assert.equal(p.payment_method_options?.card?.request_three_d_secure, 'any', p.metadata.delivery);
+});
+
 test('pickup collects no address and charges no shipping', async () => {
   const { handler, calls } = setup();
   await handler(post({ cart: { 'smooth-shampoo': 1 }, delivery: 'pickup' }));

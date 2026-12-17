@@ -54,6 +54,8 @@ export function makeCheckoutHandler({ createClient, env, log = console.error }) 
           quantity: l.qty,
           price_data: { currency: 'eur', unit_amount: l.cents, product_data: { name: l.name } }
         })),
+        // Stolen cards: the cardholder's bank confirms every card payment.
+        payment_method_options: { card: { request_three_d_secure: 'any' } },
         // The salon calls or messages the customer when the order is ready or shipped.
         phone_number_collection: { enabled: true },
         ...(delivery === 'home' ? HOME : PICKUP),
