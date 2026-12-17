@@ -14,6 +14,9 @@ export const CATALOG = Object.freeze({
   'argan-essence': Object.freeze({ name: 'Argan Essence Maschera Nutriente', cents: 2290 })
 });
 
+// Home delivery, charged on the Stripe page. js/shop.js (SHIP) shows the same amount; tests/catalog-drift.test.mjs compares them.
+export const SHIPPING = Object.freeze({ cents: 490, maxBusinessDays: 7 });
+
 // Priced in the shop but held back from card payment until Fabio confirms its label with the distributor.
 // The Kit Anti-crespo contains the Fluido Anticrespo.
 export const NOT_SOLD_ONLINE = Object.freeze(['fluido-anticrespo', 'kit-anticrespo']);

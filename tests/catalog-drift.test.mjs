@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CATALOG, NOT_SOLD_ONLINE } from '../netlify/lib/catalog.mjs';
+import { CATALOG, NOT_SOLD_ONLINE, SHIPPING } from '../netlify/lib/catalog.mjs';
 
 // js/shop.js holds the prices customers see; the server catalog holds the prices that are charged.
 // This test fails when they disagree, so a price edit can never be shown in one place and charged in the other.
@@ -41,4 +41,11 @@ test('the Fluido Anticrespo stays offline until Fabio clears its label', () => {
 test('the shop marks exactly the held-back products as WhatsApp only, so the card button never offers them', () => {
   const waOnly = shopProducts().filter(p => p.w).map(p => p.id).sort();
   assert.deepEqual(waOnly, [...NOT_SOLD_ONLINE].sort());
+});
+
+test('the shipping charged by the server is the shipping the cart shows, in euro and days', () => {
+  const src = readFileSync(new URL('../js/shop.js', import.meta.url), 'utf8');
+  assert.equal(Math.round(Number(src.match(/const SHIP=([\d.]+)/)[1]) * 100), SHIPPING.cents);
+  const conditions = readFileSync(new URL('../condizioni.html', import.meta.url), 'utf8');
+  assert.ok(conditions.includes(`entro ${SHIPPING.maxBusinessDays} giorni lavorativi`));
 });
